@@ -37,9 +37,14 @@
     <label>Nome do botão (opcional)
       <input id="campo-nome" type="text" placeholder="Ex.: Reunião de quinta" autocomplete="off">
     </label>
-    <label>Imagem do botão (opcional)
-      <input id="campo-imagem" type="file" accept="image/*">
-    </label>
+    <div class="campo">
+      <span class="rotulo" id="rotulo-imagem">Imagem do botão (opcional)</span>
+      <label class="seletor-imagem" for="campo-imagem" aria-labelledby="rotulo-imagem seletor-imagem-texto">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/></svg>
+        <span id="seletor-imagem-texto">Escolher imagem</span>
+      </label>
+      <input id="campo-imagem" class="visualmente-oculto" type="file" accept="image/*">
+    </div>
     <div id="imagem-preview" hidden>
       <img id="imagem-preview-img" alt="Imagem escolhida para o botão">
       <button type="button" id="btn-remover-imagem">Remover imagem</button>
