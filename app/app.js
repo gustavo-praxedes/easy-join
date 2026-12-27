@@ -2,7 +2,7 @@
 
 // Proteção contra mistura de versões: HTML, CSS e JS têm de ser do mesmo pacote.
 // Se vier arquivo novo com velho (cache/reinstalação), limpa tudo e recarrega uma vez.
-const VERSAO_APP = "0.2.1";
+const VERSAO_APP = "0.2.2";
 (function conferirVersao() {
   try {
     const meta = document.querySelector('meta[name="app-version"]');
@@ -731,16 +731,17 @@ $("btn-instalar").addEventListener("click", async () => {
 $("btn-instalar-fechar").addEventListener("click", () => { $("instalar").hidden = true; });
 
 // ---------- Gerar QR e link pronto (tudo neste aparelho) ----------
-function mostrarProntoMsg(texto) {
+function mostrarProntoMsg(texto, rolar) {
   const msg = $("pronto-msg");
   msg.textContent = texto || "";
-  if (texto) requestAnimationFrame(() => msg.scrollIntoView({ block: "nearest", behavior: "smooth" }));
+  // Sem rolar ao copiar: o aviso fica no fluxo, abaixo dos botões, sem sobrepor nada.
+  if (texto && rolar) requestAnimationFrame(() => msg.scrollIntoView({ block: "nearest", behavior: "smooth" }));
 }
 $("btn-gerar-pronto").addEventListener("click", () => {
   const lista = carregar();
   if (!lista.length) {
     $("pronto-resultado").hidden = true;
-    mostrarProntoMsg("Cadastre pelo menos uma reunião antes de gerar o QR.");
+    mostrarProntoMsg("Cadastre pelo menos uma reunião antes de gerar o QR.", true);
     return;
   }
   const base = location.origin && location.origin !== "null"
@@ -754,10 +755,10 @@ $("btn-gerar-pronto").addEventListener("click", () => {
     $("btn-compartilhar-pronto").hidden = !navigator.share;
     mostrarProntoMsg(lista.length === 1
       ? "QR pronto com 1 reunião. Mostre para a câmera do outro celular ou envie o link."
-      : "QR pronto com " + lista.length + " reuniões. Mostre para a câmera do outro celular ou envie o link.");
+      : "QR pronto com " + lista.length + " reuniões. Mostre para a câmera do outro celular ou envie o link.", true);
   } catch {
     $("pronto-resultado").hidden = false;
-    mostrarProntoMsg("O link ficou grande demais para QR. Envie o link pronto abaixo.");
+    mostrarProntoMsg("O link ficou grande demais para QR. Envie o link pronto abaixo.", true);
   }
 });
 $("btn-copiar-pronto").addEventListener("click", async () => {
