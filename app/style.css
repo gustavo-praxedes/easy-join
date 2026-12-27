@@ -1,5 +1,5 @@
 :root{
-  --versao-app:"0.2.1";
+  --versao-app:"0.2.2";
   --bg:#F5F5F7; --surface:#FFFFFF; --text:#1D1D1F; --muted:#6E6E73;
   --accent:#0071E3; --accent-dark:#0060C9; --danger:#D70015;
   --hairline:rgba(0,0,0,.08);
@@ -210,12 +210,12 @@ form input[aria-invalid="true"]:focus-visible{outline:3px solid var(--danger);ou
   background:#fff;border:1px solid var(--hairline);border-radius:var(--r-lg);padding:var(--s3)}
 #pronto-resultado label{display:block;font-size:16px;font-weight:600;margin-bottom:var(--s4)}
 #campo-pronto{display:block;width:100%;min-height:56px;margin-top:var(--s2);font:inherit;
-  font-size:15px;font-weight:400;padding:var(--s3) var(--s4);border:1px solid var(--hairline);
-  border-radius:var(--r-md);background:var(--surface);color:var(--text)}
+  font-size:15px;font-weight:400;line-height:1.45;padding:var(--s3) var(--s4);border:1px solid var(--hairline);
+  border-radius:var(--r-md);background:var(--surface);color:var(--text);
+  resize:none;overflow-wrap:anywhere;word-break:break-all;white-space:pre-wrap}
 .pronto-acoes{display:flex;gap:var(--s3)}
 .pronto-acoes button{flex:1;min-height:56px;font-size:17px;font-weight:600;border-radius:var(--r-md)}
-#pronto-msg{font-size:16px;font-weight:600;line-height:1.45;margin:0}
+#pronto-msg{position:static;clear:both;font-size:16px;font-weight:600;line-height:1.45;margin:0}
 #pronto-msg:not(:empty){margin:var(--s5) 0 var(--s6);padding:var(--s4) var(--s5);background:#1F7A37;color:#fff;
   text-align:center;border-radius:var(--r-md);box-shadow:var(--shadow);scroll-margin-bottom:var(--s8)}
-.versao-app{font-size:15px;font-weight:500;color:#48484A;text-align:center;margin:var(--s10) 0 0;padding-bottom:env(safe-area-inset-bottom)}
-.versao-app p{margin:0}
+.versao-app{font-size:15px;font-weight:500;color:#48484A;margin:calc(-1 * var(--s3)) 0 var(--s5)}
