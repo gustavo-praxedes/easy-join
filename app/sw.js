@@ -1,17 +1,22 @@
 "use strict";
 
-// Atualização imediata: rede primeiro para tudo da casca do app
-// (HTML, JS, CSS, manifesto e ícones). Cache é só reserva offline.
-// Cadastro de reuniões fica no localStorage, nunca em cache.
-const CACHE = "easy-join-v5";
+// Pacote atômico por versão: HTML, CSS, JS, manifesto e ícones só andam juntos.
+// - Instalar baixa o pacote inteiro da versão; se um arquivo falhar, o pacote
+//   antigo continua valendo (nunca mistura arquivo novo com velho).
+// - A casca do app é servida só do cache desta versão, ignorando ?v= do pedido:
+//   pedido de outra versão recebe o arquivo desta, nunca o da rede solto.
+// - Ao ativar, apaga todos os caches de outras versões (atualização limpa,
+//   inclusive ao reinstalar). Cadastro fica no localStorage, nunca em cache.
+const VERSAO = "0.2.0";
+const CACHE = "easy-join-" + VERSAO;
 const ARQUIVOS = [
   ".",
   "index.html",
-  "style.css?v=5",
-  "app.js?v=5",
+  "style.css?v=" + VERSAO,
+  "app.js?v=" + VERSAO,
   "manifest.json",
-  "icons/icon.svg",
-  "icons/icon-maskable.svg",
+  "icons/icon.svg?v=" + VERSAO,
+  "icons/icon-maskable.svg?v=" + VERSAO,
 ];
 
 self.addEventListener("install", (e) => {
@@ -30,20 +35,22 @@ self.addEventListener("activate", (e) => {
   );
 });
 
+function ehCasca(url) {
+  const caminho = url.pathname;
+  return caminho.endsWith("/")
+    || /\/(index\.html|style\.css|app\.js|manifest\.json)$/.test(caminho)
+    || /\/icons\/icon(-maskable)?\.svg$/.test(caminho);
+}
+
 self.addEventListener("fetch", (e) => {
   if (e.request.method !== "GET") return;
   const url = new URL(e.request.url);
   if (url.origin !== self.location.origin) return; // CDN e Zoom passam direto
+  if (!ehCasca(url)) return; // resto vai à rede sem entrar no cache da versão
   e.respondWith(
-    fetch(e.request, { cache: "no-store" })
-      .then((resp) => {
-        if (resp && resp.ok) {
-          const copia = resp.clone();
-          caches.open(CACHE).then((c) => c.put(e.request, copia));
-        }
-        return resp;
-      })
-      .catch(() => caches.match(e.request, { ignoreSearch: true })
-        .then((hit) => hit || caches.match("index.html")))
+    caches.open(CACHE)
+      .then((c) => c.match(e.request, { ignoreSearch: true }))
+      .then((hit) => hit || caches.match("index.html", { ignoreSearch: true }))
+      .then((hit) => hit || fetch(e.request, { cache: "no-store" }))
   );
 });
