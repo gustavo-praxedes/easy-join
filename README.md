@@ -1,4 +1,4 @@
-Versão 0.1.0
+Versão 0.2.0
 
 # Easy Join
 
@@ -16,6 +16,8 @@ O Easy Join é um PWA simples, feito para pessoas idosas que têm dificuldade co
 3. Nome e imagem do botão são opcionais. Com imagem, o botão mostra a imagem grande; com nome, mostra o nome; com os dois, mostra os dois; sem nenhum, o botão se chama “Reunião”.
 4. Salve. O botão aparece na tela principal, grande e fácil de tocar.
 5. Para entrar na reunião, toque no botão. O app mostra “Abrindo a reunião...”, vibra curto e abre o link.
+
+Para facilitar ainda mais, na tela de cadastro há **Gerar QR e link pronto**: o QR e o link carregam as reuniões cadastradas. Quem apontar a câmera ou abrir o link já encontra os botões salvos no aparelho, sem cadastrar nada, com a sugestão de instalar na tela inicial. Envie só para quem deve entrar nas reuniões.
 
 O cadastro fica fora da tela principal: para abrir, toque no ícone discreto no canto superior direito da tela principal. Lá dá para editar, apagar e mudar a ordem dos botões.
 
@@ -77,3 +79,13 @@ Cada push na branch `main` publica o site no GitHub Pages pelo GitHub Actions, c
 ## Licença
 
 MIT. Veja o arquivo [LICENSE](LICENSE).
+
+## Versionamento
+
+A partir da 0.1.0, cada alteração sobe a versão: correção sobe o último número (0.2.1), novidade sobe o do meio (0.3.0). A versão mora em um lugar só por arquivo, sempre igual em todos: arquivo `VERSION`, `VERSAO_APP` no `app/app.js`, `VERSAO` no `app/sw.js`, meta `app-version` e os `?v=` no `app/index.html` e no `app/manifest.json`, e `--versao-app` no `app/style.css`. A versão aparece no fim da tela de configuração. HTML, CSS e JS são servidos como pacote atômico da mesma versão pelo service worker, para nunca misturar arquivo novo com velho em cache ou reinstalação.
+
+Tag de cada versão: o workflow `.github/workflows/tag-versao.yml` usa a `mathieudutour/github-tag-action` (v7), com versão inicial 0.1.0 e patch como padrão: a cada push na `main` ela calcula a próxima versão pelos commits (`#minor` ou `#major` na mensagem sobem mais), cria e envia a tag e a release. Ele precisa ser enviado uma única vez pelo GitHub (a integração atual não tem permissão para arquivos de workflow). Enquanto isso, o passo manual de uma linha, na pasta do repositório:
+
+```bash
+git tag v$(cat VERSION) && git push origin v$(cat VERSION)
+```
