@@ -2,7 +2,7 @@
 
 // Proteção contra mistura de versões: HTML, CSS e JS têm de ser do mesmo pacote.
 // Se vier arquivo novo com velho (cache/reinstalação), limpa tudo e recarrega uma vez.
-const VERSAO_APP = "0.2.0";
+const VERSAO_APP = "0.2.1";
 (function conferirVersao() {
   try {
     const meta = document.querySelector('meta[name="app-version"]');
@@ -29,6 +29,7 @@ const VERSAO_APP = "0.2.0";
 
 const CHAVE = "reunioes-zoom-botoes-v1";
 const $ = (id) => document.getElementById(id);
+$("versao-app").textContent = "Easy Join · versão " + VERSAO_APP;
 
 let editandoId = null;
 let imagemAtual = "";
@@ -467,6 +468,9 @@ $("btn-voltar").addEventListener("click", () => { pararQr(); mostrarTela(false);
 function mostrarPreviewImagem() {
   $("imagem-preview").hidden = !imagemAtual;
   if (imagemAtual) $("imagem-preview-img").src = imagemAtual;
+  $("seletor-imagem-texto").textContent = imagemAtual
+    ? "Imagem escolhida · trocar imagem"
+    : "Escolher imagem";
 }
 
 $("btn-remover-imagem").addEventListener("click", () => {
@@ -727,7 +731,11 @@ $("btn-instalar").addEventListener("click", async () => {
 $("btn-instalar-fechar").addEventListener("click", () => { $("instalar").hidden = true; });
 
 // ---------- Gerar QR e link pronto (tudo neste aparelho) ----------
-function mostrarProntoMsg(texto) { $("pronto-msg").textContent = texto || ""; }
+function mostrarProntoMsg(texto) {
+  const msg = $("pronto-msg");
+  msg.textContent = texto || "";
+  if (texto) requestAnimationFrame(() => msg.scrollIntoView({ block: "nearest", behavior: "smooth" }));
+}
 $("btn-gerar-pronto").addEventListener("click", () => {
   const lista = carregar();
   if (!lista.length) {
