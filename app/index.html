@@ -4,16 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#F5F5F7">
-<meta name="app-version" content="0.2.1">
+<meta name="app-version" content="0.2.2">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Easy Join">
 <title>Easy Join</title>
 <link rel="manifest" href="manifest.json">
-<link rel="icon" href="icons/icon.svg?v=0.2.1">
-<link rel="apple-touch-icon" href="icons/icon.svg?v=0.2.1">
-<link rel="stylesheet" href="style.css?v=0.2.1">
+<link rel="icon" href="icons/icon.svg?v=0.2.2">
+<link rel="apple-touch-icon" href="icons/icon.svg?v=0.2.2">
+<link rel="stylesheet" href="style.css?v=0.2.2">
 </head>
 <body>
 
@@ -38,6 +38,7 @@
     <button id="btn-voltar" class="btn-topo" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>Voltar</button>
     <h1>Configurar</h1>
   </header>
+  <p class="versao-app" id="versao-app">Easy Join · versão 0.2.2</p>
 
   <p id="aviso-primeira-vez" class="cartao-aviso" hidden><strong>Esta etapa é de quem ajuda.</strong> Cadastre as reuniões uma única vez. Depois, a tela principal mostra só os botões grandes para tocar e entrar.</p>
 
@@ -94,7 +95,7 @@
     <div id="pronto-resultado" hidden>
       <canvas id="pronto-qr" role="img" aria-label="QR code com as reuniões cadastradas"></canvas>
       <label>Link pronto
-        <input id="campo-pronto" type="text" readonly autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false">
+        <textarea id="campo-pronto" rows="3" readonly autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false"></textarea>
       </label>
       <div class="pronto-acoes">
         <button type="button" id="btn-copiar-pronto" class="btn-secundario">Copiar link</button>
@@ -104,7 +105,6 @@
     </div>
     <p id="pronto-msg" role="status" aria-live="polite"></p>
   </section>
-<footer class="versao-app"><p id="versao-app">Easy Join · versão 0.2.1</p></footer>
 </main>
 
 <dialog id="confirmar-apagar" aria-labelledby="confirmar-titulo">
@@ -116,6 +116,6 @@
   </div>
 </dialog>
 
-<script src="app.js?v=0.2.1"></script>
+<script src="app.js?v=0.2.2"></script>
 </body>
 </html>
