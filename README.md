@@ -17,7 +17,7 @@ O Easy Join é um PWA simples, feito para pessoas idosas que têm dificuldade co
 4. Salve. O botão aparece na tela principal, grande e fácil de tocar.
 5. Para entrar na reunião, toque no botão. O app mostra “Abrindo a reunião...”, vibra curto e abre o link.
 
-O cadastro fica fora da tela principal: para abrir, pressione e segure um espaço vazio da tela, para a pessoa não entrar nele sem querer. Lá dá para editar, apagar e mudar a ordem dos botões.
+O cadastro fica fora da tela principal: para abrir, toque no ícone discreto no canto superior direito da tela principal. Lá dá para editar, apagar e mudar a ordem dos botões.
 
 ## Privacidade
 
