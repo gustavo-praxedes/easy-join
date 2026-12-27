@@ -24,6 +24,15 @@ function salvar(lista) {
   localStorage.setItem(CHAVE, JSON.stringify(lista));
 }
 
+let timerFormMsg = null;
+function mostrarFormMsg(texto, sucesso) {
+  const msg = $("form-msg");
+  clearTimeout(timerFormMsg);
+  msg.textContent = texto || "";
+  msg.classList.toggle("sucesso", !!sucesso && !!texto);
+  if (texto && sucesso) timerFormMsg = setTimeout(() => mostrarFormMsg(""), 4500);
+}
+
 function nomeBotao(r) {
   return (r.nome || "").trim() || r.nomeAutomatico || "Reunião";
 }
@@ -44,6 +53,7 @@ function migrar() {
   const lista = carregar();
   let mudou = false;
   lista.forEach((r, i) => {
+    if (!r.id) { r.id = Date.now().toString(36) + i + Math.random().toString(36).slice(2, 7); mudou = true; }
     if (!Number.isInteger(r.cor)) { r.cor = i % TOTAL_CORES; mudou = true; }
     if (!(r.nome || "").trim() && !r.nomeAutomatico) {
       r.nomeAutomatico = nomeAutomaticoLivre(lista);
@@ -178,27 +188,42 @@ function mover(i, delta) {
   renderizar();
 }
 
+function fecharConfirmacao() {
+  const dlg = $("confirmar-apagar");
+  try { if (dlg.open && typeof dlg.close === "function") dlg.close(); } catch { /* segue */ }
+  dlg.removeAttribute("open");
+}
+
 function apagar(r) {
-  apagarPendente = r;
+  apagarPendente = { id: r.id, nome: nomeBotao(r) };
   $("confirmar-texto").textContent = 'O botão "' + nomeBotao(r) + '" sai da tela principal. O link cadastrado é apagado deste celular.';
   const dlg = $("confirmar-apagar");
-  if (typeof dlg.showModal === "function") dlg.showModal();
-  else dlg.setAttribute("open", "");
+  fecharConfirmacao();
+  try {
+    if (typeof dlg.showModal === "function") dlg.showModal();
+    else dlg.setAttribute("open", "");
+  } catch {
+    dlg.setAttribute("open", "");
+  }
+  $("btn-confirmar-cancelar").focus();
 }
 
 $("btn-confirmar-cancelar").addEventListener("click", () => {
   apagarPendente = null;
-  $("confirmar-apagar").close();
+  fecharConfirmacao();
 });
 
 $("btn-confirmar-apagar").addEventListener("click", () => {
-  const r = apagarPendente;
+  const pendente = apagarPendente;
   apagarPendente = null;
-  $("confirmar-apagar").close();
-  if (!r) return;
-  salvar(carregar().filter((x) => x.id !== r.id));
-  if (editandoId === r.id) cancelarEdicao();
+  fecharConfirmacao();
+  if (!pendente) return;
+  const antes = carregar();
+  const depois = antes.filter((x) => x.id !== pendente.id);
+  salvar(depois);
+  if (editandoId === pendente.id) cancelarEdicao();
   renderizar();
+  if (depois.length < antes.length) mostrarFormMsg('Botão "' + pendente.nome + '" apagado.', true);
 });
 
 function iniciarEdicao(r) {
@@ -212,7 +237,7 @@ function iniciarEdicao(r) {
   $("titulo-novo").textContent = "Editar botão";
   $("btn-salvar").textContent = "Salvar alterações";
   $("btn-cancelar-edicao").hidden = false;
-  $("form-msg").textContent = "";
+  mostrarFormMsg("");
   window.scrollTo(0, 0);
 }
 
@@ -233,7 +258,7 @@ $("form-reuniao").addEventListener("submit", (e) => {
   const nome = $("campo-nome").value.trim();
   const link = $("campo-link").value.trim();
   if (!linkValido(link)) {
-    $("form-msg").textContent = "Esse link não parece válido. Cole o link completo da reunião.";
+    mostrarFormMsg("Esse link não parece válido. Cole o link completo da reunião.");
     return;
   }
   const lista = carregar();
@@ -254,32 +279,57 @@ $("form-reuniao").addEventListener("submit", (e) => {
   try {
     salvar(lista);
   } catch {
-    $("form-msg").textContent = "Não coube salvar neste celular. Tente uma imagem menor ou remova a imagem.";
+    mostrarFormMsg("Não coube salvar neste celular. Tente uma imagem menor ou remova a imagem.");
     return;
   }
   if (navigator.vibrate) navigator.vibrate(35);
   cancelarEdicao();
   renderizar();
-  $("form-msg").textContent = 'Botão "' + nomeFinal + '" salvo.';
+  mostrarFormMsg('Botão "' + nomeFinal + '" salvo.', true);
 });
 
 $("btn-cancelar-edicao").addEventListener("click", cancelarEdicao);
 $("btn-config").addEventListener("click", () => mostrarTela(true));
 
-// Configuração fora da tela principal: toque longo em espaço vazio.
+// Configuração fora da tela principal: pressionar e segurar espaço vazio.
+// Vale para toque e mouse, em toda a área vazia da tela principal.
 let timerLongo = null;
+let inicioLongo = null;
 const telaPrincipal = $("tela-principal");
-telaPrincipal.addEventListener("pointerdown", (e) => {
-  if (e.target.closest(".botao-reuniao")) return;
+function cancelarLongo() {
+  clearTimeout(timerLongo);
+  timerLongo = null;
+  inicioLongo = null;
+}
+function comecarLongo(e) {
+  if (telaPrincipal.hidden) return;
+  if (e.target.closest(".botao-reuniao, dialog, #btn-config")) return;
+  if (e.button !== undefined && e.button !== 0) return;
+  cancelarLongo();
+  inicioLongo = { x: e.clientX || 0, y: e.clientY || 0 };
   timerLongo = setTimeout(() => {
+    cancelarLongo();
     if (navigator.vibrate) navigator.vibrate(35);
     mostrarTela(true);
-  }, 900);
-});
-["pointerup", "pointercancel", "pointerleave"].forEach((ev) =>
-  telaPrincipal.addEventListener(ev, () => clearTimeout(timerLongo)));
-telaPrincipal.addEventListener("contextmenu", (e) => {
-  if (!e.target.closest(".botao-reuniao")) e.preventDefault();
+  }, 800);
+}
+function moverLongo(e) {
+  if (!inicioLongo) return;
+  const dx = (e.clientX || 0) - inicioLongo.x;
+  const dy = (e.clientY || 0) - inicioLongo.y;
+  if (dx * dx + dy * dy > 144) cancelarLongo();
+}
+if (window.PointerEvent) {
+  document.addEventListener("pointerdown", comecarLongo);
+  document.addEventListener("pointermove", moverLongo);
+  ["pointerup", "pointercancel"].forEach((ev) => document.addEventListener(ev, cancelarLongo));
+} else {
+  document.addEventListener("touchstart", (e) => { const t = e.touches[0]; if (t) comecarLongo({ target: e.target, clientX: t.clientX, clientY: t.clientY }); }, { passive: true });
+  document.addEventListener("mousedown", comecarLongo);
+  ["touchend", "touchcancel", "mouseup"].forEach((ev) => document.addEventListener(ev, cancelarLongo));
+}
+document.addEventListener("contextmenu", (e) => {
+  if (!telaPrincipal.hidden && !e.target.closest(".botao-reuniao")) e.preventDefault();
 });
 
 // Cor fixa por botão, escolhida no cadastro.
@@ -310,8 +360,12 @@ function montarCores() {
     const amostra = document.createElement("span");
     amostra.className = "amostra cor-" + i;
     amostra.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
+    const nomeCor = document.createElement("span");
+    nomeCor.className = "nome-cor";
+    nomeCor.textContent = nomes[i];
     label.appendChild(input);
     label.appendChild(amostra);
+    label.appendChild(nomeCor);
     caixa.appendChild(label);
   }
 }
@@ -345,11 +399,11 @@ $("campo-imagem").addEventListener("change", () => {
     canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
     imagemAtual = canvas.toDataURL("image/jpeg", 0.82);
     mostrarPreviewImagem();
-    $("form-msg").textContent = "Imagem pronta. Toque em Salvar.";
+    mostrarFormMsg("Imagem pronta. Toque em Salvar.");
   };
   img.onerror = () => {
     URL.revokeObjectURL(url);
-    $("form-msg").textContent = "Não consegui ler essa imagem. Tente outra.";
+    mostrarFormMsg("Não consegui ler essa imagem. Tente outra.");
   };
   img.src = url;
 });
@@ -382,19 +436,19 @@ function qrLido(texto) {
   pararQr();
   if (linkValido(texto)) {
     $("campo-link").value = texto;
-    $("form-msg").textContent = "Link lido. Nome e imagem são opcionais. Toque em Salvar.";
+    mostrarFormMsg("Link lido. Nome e imagem são opcionais. Toque em Salvar.");
     $("btn-salvar").focus();
   } else {
-    $("form-msg").textContent = "Esse QR code não é um link de reunião. Tente outro ou cole o link.";
+    mostrarFormMsg("Esse QR code não é um link de reunião. Tente outro ou cole o link.");
   }
 }
 
 $("btn-qr-cancelar").addEventListener("click", pararQr);
 
 $("btn-qr").addEventListener("click", async () => {
-  $("form-msg").textContent = "";
+  mostrarFormMsg("");
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-    $("form-msg").textContent = "Este aparelho não abriu a câmera aqui. Cole o link no campo acima.";
+    mostrarFormMsg("Este aparelho não abriu a câmera aqui. Cole o link no campo acima.");
     return;
   }
   try {
@@ -403,7 +457,7 @@ $("btn-qr").addEventListener("click", async () => {
       audio: false,
     });
   } catch {
-    $("form-msg").textContent = "Não consegui usar a câmera. Cole o link no campo acima.";
+    mostrarFormMsg("Não consegui usar a câmera. Cole o link no campo acima.");
     return;
   }
   const video = $("qr-video");
@@ -424,7 +478,7 @@ $("btn-qr").addEventListener("click", async () => {
   }
   if (!detector && !jsqr) {
     pararQr();
-    $("form-msg").textContent = "Leitura de QR não disponível aqui. Cole o link no campo acima.";
+    mostrarFormMsg("Leitura de QR não disponível aqui. Cole o link no campo acima.");
     return;
   }
 
