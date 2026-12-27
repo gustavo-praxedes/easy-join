@@ -4,16 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#F5F5F7">
-<meta name="app-version" content="0.2.0">
+<meta name="app-version" content="0.2.1">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Easy Join">
 <title>Easy Join</title>
 <link rel="manifest" href="manifest.json">
-<link rel="icon" href="icons/icon.svg?v=0.2.0">
-<link rel="apple-touch-icon" href="icons/icon.svg?v=0.2.0">
-<link rel="stylesheet" href="style.css?v=0.2.0">
+<link rel="icon" href="icons/icon.svg?v=0.2.1">
+<link rel="apple-touch-icon" href="icons/icon.svg?v=0.2.1">
+<link rel="stylesheet" href="style.css?v=0.2.1">
 </head>
 <body>
 
@@ -69,7 +69,7 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/></svg>
           <span id="seletor-imagem-texto">Escolher imagem</span>
         </label>
-        <input id="campo-imagem" class="visualmente-oculto" type="file" accept="image/*">
+        <input id="campo-imagem" class="visualmente-oculto" type="file" accept="image/*" lang="pt-BR" title="Escolher imagem do botão" aria-label="Escolher imagem do botão">
       </div>
       <div id="imagem-preview" hidden>
         <img id="imagem-preview-img" alt="Imagem escolhida para o botão">
@@ -104,7 +104,7 @@
     </div>
     <p id="pronto-msg" role="status" aria-live="polite"></p>
   </section>
-<p id="versao-app" class="versao-app">Easy Join</p>
+<footer class="versao-app"><p id="versao-app">Easy Join · versão 0.2.1</p></footer>
 </main>
 
 <dialog id="confirmar-apagar" aria-labelledby="confirmar-titulo">
@@ -116,6 +116,6 @@
   </div>
 </dialog>
 
-<script src="app.js?v=0.2.0"></script>
+<script src="app.js?v=0.2.1"></script>
 </body>
 </html>
