@@ -126,6 +126,8 @@ function mostrarTela(config) {
   $("tela-principal").hidden = config;
   $("tela-config").hidden = !config;
   if (!config) pararQr();
+  // Formulário "Novo botão" vem antes da lista: abrir já no topo, sem rolagem longa.
+  if (config) window.scrollTo(0, 0);
 }
 
 function renderizar() {
@@ -399,6 +401,7 @@ function cancelarLongo() {
   clearTimeout(timerLongo);
   timerLongo = null;
   inicioLongo = null;
+  $("dica-ajudante").classList.remove("pressionando");
 }
 function comecarLongo(e) {
   if (telaPrincipal.hidden) return;
@@ -406,6 +409,8 @@ function comecarLongo(e) {
   if (e.button !== undefined && e.button !== 0) return;
   cancelarLongo();
   inicioLongo = { x: e.clientX || 0, y: e.clientY || 0 };
+  // Retorno visual imediato: a dica enche enquanto pressiona e segura.
+  $("dica-ajudante").classList.add("pressionando");
   timerLongo = setTimeout(() => {
     cancelarLongo();
     if (navigator.vibrate) navigator.vibrate(35);
@@ -616,5 +621,5 @@ if (!inicial.length) {
 }
 
 if ("serviceWorker" in navigator) {
-  navigator.serviceWorker.register("sw.js").catch(() => {});
+  navigator.serviceWorker.register("sw.js?v=5", { updateViaCache: "none" }).catch(() => {});
 }
