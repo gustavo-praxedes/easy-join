@@ -196,7 +196,7 @@ function fecharConfirmacao() {
 
 function apagar(r) {
   apagarPendente = { id: r.id, nome: nomeBotao(r) };
-  $("confirmar-texto").textContent = 'O botão "' + nomeBotao(r) + '" sai da tela principal. O link cadastrado é apagado deste celular.';
+  $("confirmar-texto").textContent = 'O botão "' + nomeBotao(r) + '" sai da tela principal. O link cadastrado é apagado deste aparelho.';
   const dlg = $("confirmar-apagar");
   fecharConfirmacao();
   try {
