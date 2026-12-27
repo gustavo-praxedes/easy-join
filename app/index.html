@@ -4,18 +4,18 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#F5F5F7">
-<meta name="app-version" content="0.2.3">
+<meta name="app-version" content="0.2.4">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Easy Join">
 <title>Easy Join</title>
 <link rel="manifest" href="manifest.json">
-<link rel="icon" href="icons/icon.svg?v=0.2.3">
-<link rel="apple-touch-icon" href="icons/icon.svg?v=0.2.3">
+<link rel="icon" href="icons/icon.svg?v=0.2.4">
+<link rel="apple-touch-icon" href="icons/icon.svg?v=0.2.4">
 <!-- Estilo crítico embutido: primeira abertura completa mesmo se style.css atrasar ou falhar. -->
 <style>
-:root{--versao-app:"0.2.3";--bg:#F5F5F7;--surface:#fff;--text:#1D1D1F;--accent:#0071E3;--hairline:rgba(0,0,0,.08);--shadow:0 8px 30px rgba(0,0,0,.08),0 1px 3px rgba(0,0,0,.05)}
+:root{--versao-app:"0.2.4";--bg:#F5F5F7;--surface:#fff;--text:#1D1D1F;--accent:#0071E3;--hairline:rgba(0,0,0,.08);--shadow:0 8px 30px rgba(0,0,0,.08),0 1px 3px rgba(0,0,0,.05)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}[hidden]{display:none!important}
 html,body{margin:0;padding:0}body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,system-ui,sans-serif;background:var(--bg);color:var(--text);min-height:100dvh;-webkit-font-smoothing:antialiased}
 button{font:inherit;touch-action:manipulation;cursor:pointer}button svg{width:22px;height:22px;flex:0 0 auto}
@@ -29,15 +29,15 @@ button{font:inherit;touch-action:manipulation;cursor:pointer}button svg{width:22
 .botao-reuniao img{width:auto;max-width:100%;height:96px;object-fit:cover;border-radius:16px;display:block}
 .botao-reuniao .entrar{display:inline-flex;align-items:center;gap:8px;font-size:17px;font-weight:600;opacity:.92}.botao-reuniao .entrar svg{width:24px;height:24px}
 .cor-0{background:#0071E3}.cor-1{background:#248A3D}.cor-2{background:#C93400}.cor-3{background:#8944AB}.cor-4{background:#D70015}.cor-5{background:#008075}
-#aviso{position:fixed;z-index:20;left:50%;transform:translateX(-50%);bottom:calc(24px + env(safe-area-inset-bottom));width:min(680px,calc(100vw - 32px));min-height:56px;margin:0;padding:12px 20px;display:flex;align-items:center;justify-content:center;background:rgba(29,29,31,.94);color:#fff;font-size:17px;line-height:1.4;font-weight:600;text-align:center;border-radius:20px;box-shadow:var(--shadow);pointer-events:none;opacity:0;visibility:hidden}
-#aviso.mostrar{opacity:1;visibility:visible}
+#aviso{position:static;width:100%;max-width:min(680px,100%);min-height:56px;margin:16px auto 0;padding:12px 20px;display:none;align-items:center;justify-content:center;flex:0 0 auto;background:rgba(29,29,31,.94);color:#fff;font-size:17px;line-height:1.4;font-weight:600;text-align:center;border-radius:20px;box-shadow:var(--shadow);pointer-events:none;opacity:0;visibility:hidden}
+#aviso.mostrar{display:flex;opacity:1;visibility:visible}
 #btn-config{position:fixed;z-index:15;top:calc(8px + env(safe-area-inset-top));right:calc(8px + env(safe-area-inset-right));width:48px;height:48px;padding:0;display:grid;place-items:center;background:transparent;border:none;color:#8E8E93;border-radius:50%}
 #btn-config svg{width:22px;height:22px}
 @media(max-width:380px){#tela-principal{padding:calc(60px + env(safe-area-inset-top)) 12px calc(24px + env(safe-area-inset-bottom))}.botao-reuniao{min-height:96px;padding:16px;font-size:24px}}
 @media(min-width:700px){#botoes,#instalar{max-width:min(720px,100%)}.botao-reuniao{min-height:128px;font-size:34px}}
 @media(min-width:1024px){#botoes,#instalar{max-width:min(820px,100%)}.botao-reuniao{font-size:36px}}
 </style>
-<link rel="stylesheet" href="style.css?v=0.2.3">
+<link rel="stylesheet" href="style.css?v=0.2.4">
 </head>
 <body>
 
@@ -62,7 +62,7 @@ button{font:inherit;touch-action:manipulation;cursor:pointer}button svg{width:22
     <button id="btn-voltar" class="btn-topo" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>Voltar</button>
     <h1>Configurar</h1>
   </header>
-  <p class="versao-app" id="versao-app">Easy Join · versão 0.2.3</p>
+  <p class="versao-app" id="versao-app">Easy Join · versão 0.2.4</p>
 
   <p id="aviso-primeira-vez" class="cartao-aviso" hidden><strong>Esta etapa é de quem ajuda.</strong> Cadastre as reuniões uma única vez. Depois, a tela principal mostra só os botões grandes para tocar e entrar.</p>
 
@@ -140,6 +140,6 @@ button{font:inherit;touch-action:manipulation;cursor:pointer}button svg{width:22
   </div>
 </dialog>
 
-<script src="app.js?v=0.2.3"></script>
+<script src="app.js?v=0.2.4"></script>
 </body>
 </html>
