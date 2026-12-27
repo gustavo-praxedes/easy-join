@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0369A1">
+<meta name="description" content="Easy Join: botões grandes para entrar em reunião do Zoom com um toque. Feito para pessoas idosas.">
+<title>Easy Join — entrar na reunião com um toque</title>
+<link rel="icon" href="app/icons/icon.svg">
+<style>
+:root{--bg:#F0F9FF;--primary:#0369A1;--accent:#16A34A;--text:#0C4A6E;--muted:#475569}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);line-height:1.6}
+main{max-width:720px;margin:0 auto;padding:48px 24px 64px}
+h1{font-size:2.6rem;margin:0 0 8px;letter-spacing:-.02em}
+.sub{font-size:1.25rem;color:var(--muted);margin:0 0 32px}
+.cta{display:block;text-align:center;background:var(--primary);color:#fff;font-size:1.5rem;font-weight:700;text-decoration:none;padding:22px;border-radius:20px;transition:transform .15s,background .15s}
+.cta:active{transform:scale(.98);background:#075985}
+.demo{display:grid;gap:16px;margin:40px 0}
+.demo div{border-radius:20px;color:#fff;font-size:1.6rem;font-weight:700;text-align:center;padding:34px 16px}
+.demo .a{background:var(--primary)}.demo .b{background:var(--accent)}
+h2{margin:40px 0 8px;font-size:1.4rem}p,li{font-size:1.05rem}
+footer{margin-top:56px;color:var(--muted);font-size:.95rem}
+a{color:var(--primary)}
+@media (prefers-reduced-motion:reduce){.cta{transition:none}}
+</style>
+</head>
+<body>
+<main>
+<h1>Easy Join</h1>
+<p class="sub">Botões grandes para entrar em reunião do Zoom com um toque. Feito para pessoas idosas: sem login, sem senha digitada, sem menu.</p>
+<a class="cta" href="app/">Abrir o app</a>
+
+<div class="demo" aria-hidden="true">
+<div class="a">Reunião de quinta</div>
+<div class="b">Reunião de sábado</div>
+</div>
+
+<h2>Como funciona</h2>
+<ol>
+<li>Quem ajuda abre o app e cadastra cada reunião uma única vez, colando o link completo ou lendo o QR code.</li>
+<li>Cada reunião vira um botão grande, com nome e imagem opcionais.</li>
+<li>Depois, é só abrir o app e tocar no botão. Entra direto na reunião.</li>
+</ol>
+
+<h2>Instalar no celular</h2>
+<p>Abra o app no navegador do celular e use “Adicionar à tela inicial” (Android: menu do Chrome; iPhone: Compartilhar, depois “Adicionar à Tela de Início”). O Easy Join passa a abrir como aplicativo, em tela cheia.</p>
+
+<h2>Privacidade</h2>
+<p>Nenhum link de reunião fica dentro do app nem neste site. O cadastro fica salvo só no celular de quem usa. Sem conta, sem rastreamento, sem analytics.</p>
+
+<footer>Projeto aberto, licença MIT. Código no <a href="https://github.com/gustavo-praxedes/easy-join">GitHub</a>.</footer>
+</main>
+</body>
+</html>
