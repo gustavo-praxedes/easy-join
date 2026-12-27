@@ -2,7 +2,7 @@
 
 // Proteção contra mistura de versões: HTML, CSS e JS têm de ser do mesmo pacote.
 // Se vier arquivo novo com velho (cache/reinstalação), limpa tudo e recarrega uma vez.
-const VERSAO_APP = "0.2.2";
+const VERSAO_APP = "0.2.3";
 (function conferirVersao() {
   try {
     const meta = document.querySelector('meta[name="app-version"]');
