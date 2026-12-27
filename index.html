@@ -3,20 +3,20 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#0369A1">
+<meta name="theme-color" content="#F5F5F7">
 <meta name="description" content="Easy Join: botões grandes para entrar em reunião do Zoom com um toque. Feito para pessoas idosas.">
 <title>Easy Join — entrar na reunião com um toque</title>
 <link rel="icon" href="app/icons/icon.svg">
 <style>
-:root{--bg:#F0F9FF;--primary:#0369A1;--accent:#16A34A;--text:#0C4A6E;--muted:#475569}
-*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);line-height:1.6}
+:root{--bg:#F5F5F7;--surface:#fff;--primary:#0071E3;--accent:#248A3D;--text:#1D1D1F;--muted:#6E6E73;--hairline:rgba(0,0,0,.08)}
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,system-ui,sans-serif;-webkit-font-smoothing:antialiased;background:var(--bg);color:var(--text);line-height:1.6}
 main{max-width:720px;margin:0 auto;padding:48px 24px 64px}
 h1{font-size:2.6rem;margin:0 0 8px;letter-spacing:-.02em}
 .sub{font-size:1.25rem;color:var(--muted);margin:0 0 32px}
 .cta{display:block;text-align:center;background:var(--primary);color:#fff;font-size:1.5rem;font-weight:700;text-decoration:none;padding:22px;border-radius:20px;transition:transform .15s,background .15s}
-.cta:active{transform:scale(.98);background:#075985}
-.demo{display:grid;gap:16px;margin:40px 0}
-.demo div{border-radius:20px;color:#fff;font-size:1.6rem;font-weight:700;text-align:center;padding:34px 16px}
+.cta{box-shadow:0 8px 30px rgba(0,0,0,.08)}.cta:active{transform:scale(.98);background:#0060C9}
+.demo{display:grid;gap:16px;margin:16px 0 40px}.demo-rotulo{margin:40px 0 0;font-size:.95rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.demo div{border-radius:28px;box-shadow:0 8px 30px rgba(0,0,0,.08);color:#fff;font-size:1.6rem;font-weight:700;text-align:center;padding:34px 16px}
 .demo .a{background:var(--primary)}.demo .b{background:var(--accent)}
 h2{margin:40px 0 8px;font-size:1.4rem}p,li{font-size:1.05rem}
 footer{margin-top:56px;color:var(--muted);font-size:.95rem}
@@ -27,9 +27,10 @@ a{color:var(--primary)}
 <body>
 <main>
 <h1>Easy Join</h1>
-<p class="sub">Botões grandes para entrar em reunião do Zoom com um toque. Feito para pessoas idosas: sem login, sem senha digitada, sem menu.</p>
+<p class="sub">Botões grandes para entrar em reunião do Zoom com um toque. Feito para pessoas idosas: sem login, sem senha digitada, sem menu na tela principal.</p>
 <a class="cta" href="app/">Abrir o app</a>
 
+<p class="demo-rotulo">Exemplos</p>
 <div class="demo" aria-hidden="true">
 <div class="a">Reunião de quinta</div>
 <div class="b">Reunião de sábado</div>
