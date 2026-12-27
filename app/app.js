@@ -392,46 +392,6 @@ $("form-reuniao").addEventListener("submit", (e) => {
 $("btn-cancelar-edicao").addEventListener("click", cancelarEdicao);
 $("btn-config").addEventListener("click", () => mostrarTela(true));
 
-// Configuração fora da tela principal: pressionar e segurar espaço vazio.
-// Vale para toque e mouse, em toda a área vazia da tela principal.
-let timerLongo = null;
-let inicioLongo = null;
-const telaPrincipal = $("tela-principal");
-function cancelarLongo() {
-  clearTimeout(timerLongo);
-  timerLongo = null;
-  inicioLongo = null;
-  $("btn-config").classList.remove("pressionando");
-}
-function comecarLongo(e) {
-  if (telaPrincipal.hidden) return;
-  if (e.target.closest(".botao-reuniao, dialog, #btn-config")) return;
-  if (e.button !== undefined && e.button !== 0) return;
-  cancelarLongo();
-  inicioLongo = { x: e.clientX || 0, y: e.clientY || 0 };
-  // Retorno visual discreto no sanduíche enquanto pressiona e segura.
-  $("btn-config").classList.add("pressionando");
-  timerLongo = setTimeout(() => {
-    cancelarLongo();
-    if (navigator.vibrate) navigator.vibrate(35);
-    mostrarTela(true);
-  }, 800);
-}
-function moverLongo(e) {
-  if (!inicioLongo) return;
-  const dx = (e.clientX || 0) - inicioLongo.x;
-  const dy = (e.clientY || 0) - inicioLongo.y;
-  if (dx * dx + dy * dy > 144) cancelarLongo();
-}
-if (window.PointerEvent) {
-  document.addEventListener("pointerdown", comecarLongo);
-  document.addEventListener("pointermove", moverLongo);
-  ["pointerup", "pointercancel"].forEach((ev) => document.addEventListener(ev, cancelarLongo));
-} else {
-  document.addEventListener("touchstart", (e) => { const t = e.touches[0]; if (t) comecarLongo({ target: e.target, clientX: t.clientX, clientY: t.clientY }); }, { passive: true });
-  document.addEventListener("mousedown", comecarLongo);
-  ["touchend", "touchcancel", "mouseup"].forEach((ev) => document.addEventListener(ev, cancelarLongo));
-}
 document.addEventListener("contextmenu", (e) => {
   if (!telaPrincipal.hidden && !e.target.closest(".botao-reuniao")) e.preventDefault();
 });
