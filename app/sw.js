@@ -3,12 +3,12 @@
 // Atualização imediata: rede primeiro para tudo da casca do app
 // (HTML, JS, CSS, manifesto e ícones). Cache é só reserva offline.
 // Cadastro de reuniões fica no localStorage, nunca em cache.
-const CACHE = "easy-join-v4";
+const CACHE = "easy-join-v5";
 const ARQUIVOS = [
   ".",
   "index.html",
-  "style.css",
-  "app.js",
+  "style.css?v=5",
+  "app.js?v=5",
   "manifest.json",
   "icons/icon.svg",
   "icons/icon-maskable.svg",
