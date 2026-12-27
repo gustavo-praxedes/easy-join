@@ -3,69 +3,88 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0369A1">
+<meta name="theme-color" content="#F5F5F7">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="Reuniões">
-<title>Reuniões</title>
+<meta name="apple-mobile-web-app-title" content="Easy Join">
+<title>Easy Join</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icons/icon.svg">
 <link rel="apple-touch-icon" href="icons/icon.svg">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
 <main id="tela-principal">
-  <button id="btn-config" aria-label="Configurar reuniões" title="Configurar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
+  <h1 class="visualmente-oculto">Easy Join</h1>
   <div id="botoes"></div>
   <p id="aviso" role="status" aria-live="polite"></p>
+  <button id="btn-config" class="visualmente-oculto" type="button">Configurar reuniões</button>
 </main>
 
 <main id="tela-config" hidden>
   <header>
-    <button id="btn-voltar" class="btn-topo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>Voltar</button>
+    <button id="btn-voltar" class="btn-topo" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>Voltar</button>
     <h1>Configurar</h1>
   </header>
 
-  <p id="config-instrucao">Cadastre cada reunião: cole o link completo ou leia o QR code. Nome e imagem do botão são opcionais. Fica salvo só neste celular.</p>
+  <p id="aviso-primeira-vez" class="cartao-aviso" hidden><strong>Esta etapa é de quem ajuda.</strong> Cadastre as reuniões uma única vez. Depois, a tela principal mostra só os botões grandes para tocar e entrar.</p>
 
-  <form id="form-reuniao">
-    <label>Nome do botão (opcional)
-      <input id="campo-nome" type="text" placeholder="Ex.: Reunião de quinta" autocomplete="off">
-    </label>
-    <div class="campo">
-      <span class="rotulo" id="rotulo-imagem">Imagem do botão (opcional)</span>
-      <label class="seletor-imagem" for="campo-imagem" aria-labelledby="rotulo-imagem seletor-imagem-texto">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/></svg>
-        <span id="seletor-imagem-texto">Escolher imagem</span>
+  <section aria-labelledby="titulo-novo">
+    <h2 id="titulo-novo">Novo botão</h2>
+    <p id="config-instrucao">Cole o link completo da reunião ou leia o QR code. Nome, cor e imagem são opcionais. Fica salvo só neste celular.</p>
+
+    <form id="form-reuniao">
+      <label>Link da reunião
+        <input id="campo-link" type="url" inputmode="url" placeholder="Cole o link completo aqui" autocomplete="off" required>
       </label>
-      <input id="campo-imagem" class="visualmente-oculto" type="file" accept="image/*">
-    </div>
-    <div id="imagem-preview" hidden>
-      <img id="imagem-preview-img" alt="Imagem escolhida para o botão">
-      <button type="button" id="btn-remover-imagem">Remover imagem</button>
-    </div>
-    <label>Link da reunião
-      <input id="campo-link" type="url" placeholder="Cole o link completo aqui" autocomplete="off" required>
-    </label>
-    <button type="button" id="btn-qr"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>Ler QR code</button>
-    <div id="qr-area" hidden>
-      <video id="qr-video" playsinline muted></video>
-      <p id="qr-msg">Aponte a câmera para o QR code da reunião.</p>
-      <button type="button" id="btn-qr-cancelar">Cancelar leitura</button>
-    </div>
-    <button type="submit" id="btn-salvar">Salvar botão</button>
-    <button type="button" id="btn-cancelar-edicao" hidden>Cancelar edição</button>
-    <p id="form-msg" role="status" aria-live="polite"></p>
-  </form>
+      <button type="button" id="btn-qr" class="btn-secundario"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>Ler QR code</button>
+      <div id="qr-area" hidden>
+        <video id="qr-video" playsinline muted></video>
+        <p id="qr-msg">Aponte a câmera para o QR code da reunião.</p>
+        <button type="button" id="btn-qr-cancelar" class="btn-secundario">Cancelar leitura</button>
+      </div>
+      <label>Nome do botão (opcional)
+        <input id="campo-nome" type="text" placeholder="Ex.: Reunião de quinta" autocomplete="off">
+      </label>
+      <fieldset class="campo">
+        <legend>Cor do botão</legend>
+        <div id="cores" class="cores"></div>
+      </fieldset>
+      <div class="campo">
+        <span class="rotulo" id="rotulo-imagem">Imagem do botão (opcional)</span>
+        <label class="seletor-imagem" for="campo-imagem" aria-labelledby="rotulo-imagem seletor-imagem-texto">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/></svg>
+          <span id="seletor-imagem-texto">Escolher imagem</span>
+        </label>
+        <input id="campo-imagem" class="visualmente-oculto" type="file" accept="image/*">
+      </div>
+      <div id="imagem-preview" hidden>
+        <img id="imagem-preview-img" alt="Imagem escolhida para o botão">
+        <button type="button" id="btn-remover-imagem" class="btn-secundario">Remover imagem</button>
+      </div>
+      <button type="submit" id="btn-salvar">Salvar botão</button>
+      <button type="button" id="btn-cancelar-edicao" class="btn-secundario" hidden>Cancelar edição</button>
+      <p id="form-msg" role="status" aria-live="polite"></p>
+    </form>
+  </section>
 
-  <h2>Botões cadastrados</h2>
-  <ul id="lista-config"></ul>
+  <section aria-labelledby="titulo-cadastrados">
+    <h2 id="titulo-cadastrados">Botões cadastrados</h2>
+    <ul id="lista-config"></ul>
+    <p class="dica-config">Para voltar a esta tela depois, pressione e segure um espaço vazio da tela principal.</p>
+  </section>
 </main>
+
+<dialog id="confirmar-apagar" aria-labelledby="confirmar-titulo">
+  <h2 id="confirmar-titulo">Apagar este botão?</h2>
+  <p id="confirmar-texto"></p>
+  <div class="confirmar-acoes">
+    <button type="button" id="btn-confirmar-cancelar" class="btn-secundario">Cancelar</button>
+    <button type="button" id="btn-confirmar-apagar">Apagar</button>
+  </div>
+</dialog>
 
 <script src="app.js"></script>
 </body>
