@@ -401,7 +401,7 @@ function cancelarLongo() {
   clearTimeout(timerLongo);
   timerLongo = null;
   inicioLongo = null;
-  $("dica-ajudante").classList.remove("pressionando");
+  $("btn-config").classList.remove("pressionando");
 }
 function comecarLongo(e) {
   if (telaPrincipal.hidden) return;
@@ -409,8 +409,8 @@ function comecarLongo(e) {
   if (e.button !== undefined && e.button !== 0) return;
   cancelarLongo();
   inicioLongo = { x: e.clientX || 0, y: e.clientY || 0 };
-  // Retorno visual imediato: a dica enche enquanto pressiona e segura.
-  $("dica-ajudante").classList.add("pressionando");
+  // Retorno visual discreto no sanduíche enquanto pressiona e segura.
+  $("btn-config").classList.add("pressionando");
   timerLongo = setTimeout(() => {
     cancelarLongo();
     if (navigator.vibrate) navigator.vibrate(35);
