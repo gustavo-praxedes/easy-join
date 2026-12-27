@@ -1,4 +1,4 @@
-Versão 0.2.0
+Versão 0.2.1
 
 # Easy Join
 
