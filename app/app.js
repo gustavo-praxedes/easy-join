@@ -5,7 +5,11 @@ const $ = (id) => document.getElementById(id);
 
 let editandoId = null;
 let imagemAtual = "";
+let corAtual = 0;
 let abrindo = false;
+let apagarPendente = null;
+const TOTAL_CORES = 6;
+const ICONE_VIDEO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="13" height="12" rx="3"/><path d="m15 10 7-4v12l-7-4"/></svg>';
 
 function carregar() {
   try {
@@ -21,7 +25,33 @@ function salvar(lista) {
 }
 
 function nomeBotao(r) {
-  return (r.nome || "").trim() || "Reunião";
+  return (r.nome || "").trim() || r.nomeAutomatico || "Reunião";
+}
+
+function nomeAutomaticoLivre(lista) {
+  const usados = new Set(lista.map((r) => nomeBotao(r)));
+  let n = 1;
+  while (usados.has("Reunião " + n)) n++;
+  return "Reunião " + n;
+}
+
+function corBotao(r, i) {
+  return Number.isInteger(r.cor) ? r.cor % TOTAL_CORES : i % TOTAL_CORES;
+}
+
+// Cadastro antigo: fixa cor e nome distinto para não mudar ao reordenar.
+function migrar() {
+  const lista = carregar();
+  let mudou = false;
+  lista.forEach((r, i) => {
+    if (!Number.isInteger(r.cor)) { r.cor = i % TOTAL_CORES; mudou = true; }
+    if (!(r.nome || "").trim() && !r.nomeAutomatico) {
+      r.nomeAutomatico = nomeAutomaticoLivre(lista);
+      mudou = true;
+    }
+  });
+  if (mudou) salvar(lista);
+  return lista;
 }
 
 function linkValido(link) {
@@ -45,19 +75,21 @@ function renderizar() {
   caixa.innerHTML = "";
   lista.forEach((r, i) => {
     const b = document.createElement("button");
-    b.className = "botao-reuniao cor-" + (i % 6) + (r.imagem ? " com-imagem" : "");
-    b.setAttribute("aria-label", nomeBotao(r));
+    b.className = "botao-reuniao cor-" + corBotao(r, i) + (r.imagem ? " com-imagem" : "");
+    b.setAttribute("aria-label", "Entrar: " + nomeBotao(r));
     if (r.imagem) {
       const img = document.createElement("img");
       img.src = r.imagem;
       img.alt = "";
       b.appendChild(img);
     }
-    if ((r.nome || "").trim() || !r.imagem) {
-      const span = document.createElement("span");
-      span.textContent = nomeBotao(r);
-      b.appendChild(span);
-    }
+    const span = document.createElement("span");
+    span.textContent = nomeBotao(r);
+    b.appendChild(span);
+    const entrar = document.createElement("span");
+    entrar.className = "entrar";
+    entrar.innerHTML = ICONE_VIDEO + "Entrar";
+    b.appendChild(entrar);
     b.style.setProperty("--i", i);
     b.addEventListener("click", () => entrar(r, b));
     caixa.appendChild(b);
@@ -68,7 +100,10 @@ function renderizar() {
 function entrar(r, botao) {
   if (abrindo) return;
   if (!linkValido(r.link)) {
-    $("aviso").textContent = "Não consegui abrir. Peça ajuda.";
+    const aviso = $("aviso");
+    aviso.textContent = "Não consegui abrir. Peça ajuda.";
+    aviso.classList.add("mostrar");
+    setTimeout(() => { aviso.textContent = ""; aviso.classList.remove("mostrar"); }, 4000);
     return;
   }
   abrindo = true;
@@ -109,7 +144,11 @@ function renderizarListaConfig(lista) {
     }
     const nome = document.createElement("div");
     nome.className = "nome";
-    nome.textContent = nomeBotao(r);
+    const ponto = document.createElement("span");
+    ponto.className = "ponto cor-" + corBotao(r, i);
+    ponto.setAttribute("aria-hidden", "true");
+    nome.appendChild(ponto);
+    nome.appendChild(document.createTextNode(nomeBotao(r)));
     li.appendChild(nome);
 
     const acoes = document.createElement("div");
@@ -140,18 +179,37 @@ function mover(i, delta) {
 }
 
 function apagar(r) {
-  if (!confirm('Apagar o botão "' + nomeBotao(r) + '"?')) return;
+  apagarPendente = r;
+  $("confirmar-texto").textContent = 'O botão "' + nomeBotao(r) + '" sai da tela principal. O link cadastrado é apagado deste celular.';
+  const dlg = $("confirmar-apagar");
+  if (typeof dlg.showModal === "function") dlg.showModal();
+  else dlg.setAttribute("open", "");
+}
+
+$("btn-confirmar-cancelar").addEventListener("click", () => {
+  apagarPendente = null;
+  $("confirmar-apagar").close();
+});
+
+$("btn-confirmar-apagar").addEventListener("click", () => {
+  const r = apagarPendente;
+  apagarPendente = null;
+  $("confirmar-apagar").close();
+  if (!r) return;
   salvar(carregar().filter((x) => x.id !== r.id));
   if (editandoId === r.id) cancelarEdicao();
   renderizar();
-}
+});
 
 function iniciarEdicao(r) {
   editandoId = r.id;
   $("campo-nome").value = r.nome || "";
   $("campo-link").value = r.link;
   imagemAtual = r.imagem || "";
+  corAtual = corBotao(r, carregar().findIndex((x) => x.id === r.id));
+  marcarCor();
   mostrarPreviewImagem();
+  $("titulo-novo").textContent = "Editar botão";
   $("btn-salvar").textContent = "Salvar alterações";
   $("btn-cancelar-edicao").hidden = false;
   $("form-msg").textContent = "";
@@ -162,7 +220,10 @@ function cancelarEdicao() {
   editandoId = null;
   imagemAtual = "";
   $("form-reuniao").reset();
+  corAtual = corLivre();
+  marcarCor();
   mostrarPreviewImagem();
+  $("titulo-novo").textContent = "Novo botão";
   $("btn-salvar").textContent = "Salvar botão";
   $("btn-cancelar-edicao").hidden = true;
 }
@@ -176,11 +237,19 @@ $("form-reuniao").addEventListener("submit", (e) => {
     return;
   }
   const lista = carregar();
+  let nomeFinal = nome;
   if (editandoId) {
     const r = lista.find((x) => x.id === editandoId);
-    if (r) { r.nome = nome; r.link = link; r.imagem = imagemAtual; }
+    if (r) {
+      r.nome = nome; r.link = link; r.imagem = imagemAtual; r.cor = corAtual;
+      if (!nome && !r.nomeAutomatico) r.nomeAutomatico = nomeAutomaticoLivre(lista);
+      nomeFinal = nomeBotao(r);
+    }
   } else {
-    lista.push({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7), nome, link, imagem: imagemAtual });
+    const novo = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7), nome, link, imagem: imagemAtual, cor: corAtual };
+    if (!nome) novo.nomeAutomatico = nomeAutomaticoLivre(lista);
+    lista.push(novo);
+    nomeFinal = nomeBotao(novo);
   }
   try {
     salvar(lista);
@@ -191,11 +260,61 @@ $("form-reuniao").addEventListener("submit", (e) => {
   if (navigator.vibrate) navigator.vibrate(35);
   cancelarEdicao();
   renderizar();
-  $("form-msg").textContent = 'Botão "' + (nome || "Reunião") + '" salvo.';
+  $("form-msg").textContent = 'Botão "' + nomeFinal + '" salvo.';
 });
 
 $("btn-cancelar-edicao").addEventListener("click", cancelarEdicao);
 $("btn-config").addEventListener("click", () => mostrarTela(true));
+
+// Configuração fora da tela principal: toque longo em espaço vazio.
+let timerLongo = null;
+const telaPrincipal = $("tela-principal");
+telaPrincipal.addEventListener("pointerdown", (e) => {
+  if (e.target.closest(".botao-reuniao")) return;
+  timerLongo = setTimeout(() => {
+    if (navigator.vibrate) navigator.vibrate(35);
+    mostrarTela(true);
+  }, 900);
+});
+["pointerup", "pointercancel", "pointerleave"].forEach((ev) =>
+  telaPrincipal.addEventListener(ev, () => clearTimeout(timerLongo)));
+telaPrincipal.addEventListener("contextmenu", (e) => {
+  if (!e.target.closest(".botao-reuniao")) e.preventDefault();
+});
+
+// Cor fixa por botão, escolhida no cadastro.
+function corLivre() {
+  const usadas = new Set(carregar().map((r) => r.cor));
+  for (let i = 0; i < TOTAL_CORES; i++) if (!usadas.has(i)) return i;
+  return carregar().length % TOTAL_CORES;
+}
+
+function marcarCor() {
+  document.querySelectorAll('#cores input[name="cor"]').forEach((input) => {
+    input.checked = Number(input.value) === corAtual;
+  });
+}
+
+function montarCores() {
+  const caixa = $("cores");
+  const nomes = ["Azul", "Verde", "Laranja", "Roxo", "Vermelho", "Verde-azulado"];
+  for (let i = 0; i < TOTAL_CORES; i++) {
+    const label = document.createElement("label");
+    label.title = nomes[i];
+    const input = document.createElement("input");
+    input.type = "radio";
+    input.name = "cor";
+    input.value = i;
+    input.setAttribute("aria-label", "Cor " + nomes[i].toLowerCase());
+    input.addEventListener("change", () => { corAtual = i; });
+    const amostra = document.createElement("span");
+    amostra.className = "amostra cor-" + i;
+    amostra.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
+    label.appendChild(input);
+    label.appendChild(amostra);
+    caixa.appendChild(label);
+  }
+}
 $("btn-voltar").addEventListener("click", () => { pararQr(); mostrarTela(false); });
 
 
@@ -330,8 +449,15 @@ $("btn-qr").addEventListener("click", async () => {
 });
 
 // ---------- Início ----------
+montarCores();
+const inicial = migrar();
+corAtual = corLivre();
+marcarCor();
 renderizar();
-if (!carregar().length) mostrarTela(true);
+if (!inicial.length) {
+  $("aviso-primeira-vez").hidden = false;
+  mostrarTela(true);
+}
 
 if ("serviceWorker" in navigator) {
   navigator.serviceWorker.register("sw.js").catch(() => {});
