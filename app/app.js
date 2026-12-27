@@ -2,7 +2,7 @@
 
 // Proteção contra mistura de versões: HTML, CSS e JS têm de ser do mesmo pacote.
 // Se vier arquivo novo com velho (cache/reinstalação), limpa tudo e recarrega uma vez.
-const VERSAO_APP = "0.2.3";
+const VERSAO_APP = "0.2.4";
 (function conferirVersao() {
   try {
     const meta = document.querySelector('meta[name="app-version"]');
@@ -49,7 +49,7 @@ function carregar() {
 }
 
 function salvar(lista) {
-  localStorage.setItem(CHAVE, JSON.stringify(lista));
+  localStorage.setItem(CHAVE, JSON.stringify(deduplicar(lista)));
 }
 
 let timerFormMsg = null;
@@ -124,14 +124,59 @@ function normalizarLink(bruto) {
   return { ok: true, link: u.href, completou };
 }
 
+
+// Chave canônica do link: o mesmo encontro com subdomínio, www, http/https
+// ou parâmetros extras conta como um só. É o que impede botão duplicado.
+function chaveLink(link) {
+  const resultado = normalizarLink(link);
+  if (!resultado.ok) return "invalido:" + String(link || "").trim().toLowerCase();
+  const u = new URL(resultado.link);
+  const host = u.hostname.replace(/^www\./, "").toLowerCase();
+  if (host === "zoom.us" || host.endsWith(".zoom.us")) {
+    const id = (u.pathname.match(/\/j\/(\d+)/) || [])[1];
+    if (id) return "zoom:" + id + ":" + (u.searchParams.get("pwd") || "");
+  }
+  if (host === "meet.google.com") {
+    const codigo = u.pathname.split("/").filter(Boolean)[0];
+    if (codigo) return "meet:" + codigo.toLowerCase();
+  }
+  const params = [...u.searchParams.entries()]
+    .filter(([k]) => !/^utm_/i.test(k))
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([k, v]) => k + "=" + v).join("&");
+  const caminho = u.pathname.replace(/\/+$/, "") || "/";
+  return host + (u.port ? ":" + u.port : "") + caminho + (params ? "?" + params : "");
+}
+
+// Nunca dois botões com o mesmo link: mantém o primeiro e aproveita
+// nome/imagem do duplicado se o primeiro não tiver.
+function deduplicar(lista) {
+  const vistos = new Map();
+  const limpa = [];
+  (lista || []).forEach((r) => {
+    if (!r || !r.link) return;
+    const chave = chaveLink(r.link);
+    const guardado = vistos.get(chave);
+    if (!guardado) {
+      vistos.set(chave, r);
+      limpa.push(r);
+      return;
+    }
+    if (!(guardado.nome || "").trim() && (r.nome || "").trim()) guardado.nome = r.nome;
+    if (!guardado.imagem && r.imagem) guardado.imagem = r.imagem;
+  });
+  return limpa;
+}
+
 function corBotao(r, i) {
   return Number.isInteger(r.cor) ? r.cor % TOTAL_CORES : i % TOTAL_CORES;
 }
 
 // Cadastro antigo: fixa cor e nome distinto para não mudar ao reordenar.
 function migrar() {
-  const lista = carregar();
-  let mudou = false;
+  const bruta = carregar();
+  const lista = deduplicar(bruta);
+  let mudou = lista.length !== bruta.length;
   lista.forEach((r, i) => {
     if (!r.id) { r.id = Date.now().toString(36) + i + Math.random().toString(36).slice(2, 7); mudou = true; }
     if (!Number.isInteger(r.cor)) { r.cor = i % TOTAL_CORES; mudou = true; }
@@ -400,10 +445,20 @@ $("form-reuniao").addEventListener("submit", (e) => {
       nomeFinal = nomeBotao(r);
     }
   } else {
-    const novo = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7), nome, link, imagem: imagemAtual, cor: corAtual };
-    if (!nome) novo.nomeAutomatico = nomeAutomaticoLivre(lista, link);
-    lista.push(novo);
-    nomeFinal = nomeBotao(novo);
+    const existente = lista.find((x) => chaveLink(x.link) === chaveLink(link));
+    if (existente) {
+      existente.nome = nome; existente.link = link;
+      if (imagemAtual) existente.imagem = imagemAtual;
+      existente.cor = corAtual;
+      if (!nome) existente.nomeAutomatico = nomeAutomaticoLivre(lista, link, existente.id);
+      else delete existente.nomeAutomatico;
+      nomeFinal = nomeBotao(existente);
+    } else {
+      const novo = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7), nome, link, imagem: imagemAtual, cor: corAtual };
+      if (!nome) novo.nomeAutomatico = nomeAutomaticoLivre(lista, link);
+      lista.push(novo);
+      nomeFinal = nomeBotao(novo);
+    }
   }
   try {
     salvar(lista);
@@ -636,7 +691,7 @@ function expandirLink(texto) {
 }
 
 function codificarPronto(lista) {
-  const dados = lista.map((r, i) => [nomeBotao(r), encurtarLink(r.link), corBotao(r, i)]);
+  const dados = deduplicar(lista).map((r, i) => [nomeBotao(r), encurtarLink(r.link), corBotao(r, i)]);
   const bytes = new TextEncoder().encode(JSON.stringify(dados));
   let bin = "";
   bytes.forEach((b) => { bin += String.fromCharCode(b); });
@@ -649,7 +704,7 @@ function decodificarPronto(codigo) {
   const bytes = Uint8Array.from(bin, (c) => c.charCodeAt(0));
   const dados = JSON.parse(new TextDecoder().decode(bytes));
   if (!Array.isArray(dados)) throw new Error("formato");
-  return dados.slice(0, 12).map((item) => {
+  return deduplicar(dados.slice(0, 12).map((item) => {
     if (!Array.isArray(item)) throw new Error("formato");
     const resultado = normalizarLink(expandirLink(item[1]));
     if (!resultado.ok) throw new Error("link");
@@ -658,7 +713,7 @@ function decodificarPronto(codigo) {
       link: resultado.link,
       cor: Number.isInteger(item[2]) ? item[2] % TOTAL_CORES : 0,
     };
-  });
+  }));
 }
 
 function importarPronto() {
@@ -671,9 +726,9 @@ function importarPronto() {
   try {
     const recebidas = decodificarPronto(codigo);
     if (!recebidas.length) return { ok: false };
-    const lista = carregar();
+    const lista = deduplicar(carregar());
     recebidas.forEach((nova) => {
-      const existente = lista.find((r) => normalizarLink(r.link).link === nova.link);
+      const existente = lista.find((r) => chaveLink(r.link) === chaveLink(nova.link));
       if (existente) {
         existente.nome = nova.nome;
         existente.cor = nova.cor;
@@ -738,7 +793,7 @@ function mostrarProntoMsg(texto, rolar) {
   if (texto && rolar) requestAnimationFrame(() => msg.scrollIntoView({ block: "nearest", behavior: "smooth" }));
 }
 $("btn-gerar-pronto").addEventListener("click", () => {
-  const lista = carregar();
+  const lista = deduplicar(carregar());
   if (!lista.length) {
     $("pronto-resultado").hidden = true;
     mostrarProntoMsg("Cadastre pelo menos uma reunião antes de gerar o QR.", true);
