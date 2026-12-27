@@ -1,4 +1,4 @@
-Versão 0.2.1
+Versão 0.2.2
 
 # Easy Join
 
@@ -82,7 +82,7 @@ MIT. Veja o arquivo [LICENSE](LICENSE).
 
 ## Versionamento
 
-A partir da 0.1.0, cada alteração sobe a versão: correção sobe o último número (0.2.1), novidade sobe o do meio (0.3.0). A versão mora em um lugar só por arquivo, sempre igual em todos: arquivo `VERSION`, `VERSAO_APP` no `app/app.js`, `VERSAO` no `app/sw.js`, meta `app-version` e os `?v=` no `app/index.html` e no `app/manifest.json`, e `--versao-app` no `app/style.css`. A versão aparece no fim da tela de configuração. HTML, CSS e JS são servidos como pacote atômico da mesma versão pelo service worker, para nunca misturar arquivo novo com velho em cache ou reinstalação.
+A partir da 0.1.0, cada alteração sobe a versão: correção sobe o último número (0.2.2), novidade sobe o do meio (0.3.0). A versão mora em um lugar só por arquivo, sempre igual em todos: arquivo `VERSION`, `VERSAO_APP` no `app/app.js`, `VERSAO` no `app/sw.js`, meta `app-version` e os `?v=` no `app/index.html` e no `app/manifest.json`, e `--versao-app` no `app/style.css`. A versão aparece no topo da tela de configuração. HTML, CSS e JS são servidos como pacote atômico da mesma versão pelo service worker, para nunca misturar arquivo novo com velho em cache ou reinstalação.
 
 Tag de cada versão: o workflow `.github/workflows/tag-versao.yml` usa a `mathieudutour/github-tag-action` (v7), com versão inicial 0.1.0 e patch como padrão: a cada push na `main` ela calcula a próxima versão pelos commits (`#minor` ou `#major` na mensagem sobem mais), cria e envia a tag e a release. Ele precisa ser enviado uma única vez pelo GitHub (a integração atual não tem permissão para arquivos de workflow). Enquanto isso, o passo manual de uma linha, na pasta do repositório:
 
