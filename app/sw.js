@@ -2,7 +2,7 @@
 
 // Cache só da casca do app. Cadastro de reuniões fica no localStorage,
 // nunca em cache nem em arquivo. Assim, trocar link vale na hora.
-const CACHE = "easy-join-v1";
+const CACHE = "easy-join-v2";
 const ARQUIVOS = [
   ".",
   "index.html",
