@@ -4,19 +4,30 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#F5F5F7">
+<meta name="app-version" content="0.2.0">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Easy Join">
 <title>Easy Join</title>
 <link rel="manifest" href="manifest.json">
-<link rel="icon" href="icons/icon.svg">
-<link rel="apple-touch-icon" href="icons/icon.svg">
-<link rel="stylesheet" href="style.css?v=5">
+<link rel="icon" href="icons/icon.svg?v=0.2.0">
+<link rel="apple-touch-icon" href="icons/icon.svg?v=0.2.0">
+<link rel="stylesheet" href="style.css?v=0.2.0">
 </head>
 <body>
 
 <main id="tela-principal" aria-label="Botões das reuniões">
+  <section id="instalar" hidden aria-labelledby="instalar-titulo">
+    <div>
+      <h2 id="instalar-titulo">Guarde na tela inicial</h2>
+      <p id="instalar-texto">Assim, da próxima vez é só tocar no ícone Easy Join e depois no botão da reunião.</p>
+    </div>
+    <div class="instalar-acoes">
+      <button id="btn-instalar" type="button" hidden>Instalar agora</button>
+      <button id="btn-instalar-fechar" type="button">Agora não</button>
+    </div>
+  </section>
   <div id="botoes"></div>
   <p id="aviso" role="status" aria-live="polite"></p>
   <button id="btn-config" type="button" aria-label="Configurar reuniões"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16"/><path d="M4 12h16"/><path d="M4 17h16"/></svg></button>
@@ -73,8 +84,27 @@
   <section aria-labelledby="titulo-cadastrados">
     <h2 id="titulo-cadastrados">Botões cadastrados</h2>
     <ul id="lista-config"></ul>
-    <p class="dica-config">Para voltar a esta tela depois, toque no ícone discreto no canto superior direito da tela principal, ou pressione e segure um espaço vazio.</p>
+    <p class="dica-config">Para voltar a esta tela depois, toque no ícone discreto no canto superior direito da tela principal.</p>
   </section>
+
+  <section aria-labelledby="titulo-pronto">
+    <h2 id="titulo-pronto">Enviar pronto</h2>
+    <p id="pronto-instrucao">Gere um QR code ou link com os botões cadastrados. Quem abrir já encontra as reuniões salvas neste aparelho, sem cadastrar nada. Nome, cor e link vão no QR; a imagem do botão fica só aqui.</p>
+    <button type="button" id="btn-gerar-pronto" class="btn-secundario btn-largo">Gerar QR e link pronto</button>
+    <div id="pronto-resultado" hidden>
+      <canvas id="pronto-qr" role="img" aria-label="QR code com as reuniões cadastradas"></canvas>
+      <label>Link pronto
+        <input id="campo-pronto" type="text" readonly autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false">
+      </label>
+      <div class="pronto-acoes">
+        <button type="button" id="btn-copiar-pronto" class="btn-secundario">Copiar link</button>
+        <button type="button" id="btn-compartilhar-pronto" class="btn-secundario" hidden>Compartilhar</button>
+      </div>
+      <p class="ajuda-campo">Envie só para quem deve entrar nas reuniões: o QR e o link carregam os endereços das reuniões.</p>
+    </div>
+    <p id="pronto-msg" role="status" aria-live="polite"></p>
+  </section>
+<p id="versao-app" class="versao-app">Easy Join</p>
 </main>
 
 <dialog id="confirmar-apagar" aria-labelledby="confirmar-titulo">
@@ -86,6 +116,6 @@
   </div>
 </dialog>
 
-<script src="app.js?v=5"></script>
+<script src="app.js?v=0.2.0"></script>
 </body>
 </html>
