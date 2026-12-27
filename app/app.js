@@ -96,10 +96,10 @@ function renderizar() {
     const span = document.createElement("span");
     span.textContent = nomeBotao(r);
     b.appendChild(span);
-    const entrar = document.createElement("span");
-    entrar.className = "entrar";
-    entrar.innerHTML = ICONE_VIDEO + "Entrar";
-    b.appendChild(entrar);
+    const rotuloEntrar = document.createElement("span");
+    rotuloEntrar.className = "entrar";
+    rotuloEntrar.innerHTML = ICONE_VIDEO + "Entrar";
+    b.appendChild(rotuloEntrar);
     b.style.setProperty("--i", i);
     b.addEventListener("click", () => entrar(r, b));
     caixa.appendChild(b);
@@ -107,31 +107,46 @@ function renderizar() {
   renderizarListaConfig(lista);
 }
 
+function mostrarAviso(texto) {
+  const aviso = $("aviso");
+  aviso.textContent = texto || "";
+  aviso.classList.toggle("mostrar", !!texto);
+}
+
+function liberarBotoes() {
+  abrindo = false;
+  document.querySelectorAll(".botao-reuniao").forEach((b) => (b.disabled = false));
+}
+
 function entrar(r, botao) {
   if (abrindo) return;
   if (!linkValido(r.link)) {
-    const aviso = $("aviso");
-    aviso.textContent = "Não consegui abrir. Peça ajuda.";
-    aviso.classList.add("mostrar");
-    setTimeout(() => { aviso.textContent = ""; aviso.classList.remove("mostrar"); }, 4000);
+    mostrarAviso("Não consegui abrir. Peça ajuda a quem configurou.");
     return;
   }
   abrindo = true;
   if (navigator.vibrate) navigator.vibrate(35);
   document.querySelectorAll(".botao-reuniao").forEach((b) => (b.disabled = true));
-  const aviso = $("aviso");
-  aviso.classList.remove("mostrar");
-  void aviso.offsetWidth;
-  aviso.textContent = "Abrindo a reunião...";
-  aviso.classList.add("mostrar");
+  mostrarAviso("");
+  void $("aviso").offsetWidth;
+  mostrarAviso("Abrindo a reunião...");
+  // Mesma aba: o retorno do Zoom ou de uma falha cai nesta tela.
   setTimeout(() => { window.location.href = r.link; }, 350);
+  // Se a página continua visível, a abertura não aconteceu: libera e avisa.
   setTimeout(() => {
-    abrindo = false;
-    document.querySelectorAll(".botao-reuniao").forEach((b) => (b.disabled = false));
-    $("aviso").textContent = "";
-    $("aviso").classList.remove("mostrar");
-  }, 5000);
+    if (document.visibilityState === "visible") {
+      liberarBotoes();
+      mostrarAviso("Se a reunião não abriu, toque no botão de novo. Se continuar assim, peça ajuda.");
+    }
+  }, 3000);
 }
+
+// Voltou para esta tela (do Zoom ou de uma falha): retorno visível e botão livre.
+window.addEventListener("pageshow", () => {
+  if (!abrindo) return;
+  liberarBotoes();
+  mostrarAviso("Você voltou. Para entrar na reunião, toque no botão.");
+});
 
 function renderizarListaConfig(lista) {
   const ul = $("lista-config");
@@ -237,6 +252,7 @@ function iniciarEdicao(r) {
   $("titulo-novo").textContent = "Editar botão";
   $("btn-salvar").textContent = "Salvar alterações";
   $("btn-cancelar-edicao").hidden = false;
+  atualizarSalvar();
   mostrarFormMsg("");
   window.scrollTo(0, 0);
 }
@@ -251,14 +267,25 @@ function cancelarEdicao() {
   $("titulo-novo").textContent = "Novo botão";
   $("btn-salvar").textContent = "Salvar botão";
   $("btn-cancelar-edicao").hidden = true;
+  atualizarSalvar();
 }
+
+function atualizarSalvar() {
+  const valido = linkValido($("campo-link").value.trim());
+  $("btn-salvar").disabled = !valido;
+  $("campo-link").removeAttribute("aria-invalid");
+  return valido;
+}
+$("campo-link").addEventListener("input", atualizarSalvar);
 
 $("form-reuniao").addEventListener("submit", (e) => {
   e.preventDefault();
   const nome = $("campo-nome").value.trim();
   const link = $("campo-link").value.trim();
   if (!linkValido(link)) {
-    mostrarFormMsg("Esse link não parece válido. Cole o link completo da reunião.");
+    $("campo-link").setAttribute("aria-invalid", "true");
+    mostrarFormMsg(link ? "Esse link não parece válido. Cole o link completo da reunião, começando com https://" : "Falta o link da reunião. Cole o link completo ou leia o QR code.");
+    $("campo-link").focus();
     return;
   }
   const lista = carregar();
@@ -279,7 +306,7 @@ $("form-reuniao").addEventListener("submit", (e) => {
   try {
     salvar(lista);
   } catch {
-    mostrarFormMsg("Não coube salvar neste celular. Tente uma imagem menor ou remova a imagem.");
+    mostrarFormMsg("Não coube salvar neste aparelho. Tente uma imagem menor ou remova a imagem.");
     return;
   }
   if (navigator.vibrate) navigator.vibrate(35);
@@ -436,6 +463,7 @@ function qrLido(texto) {
   pararQr();
   if (linkValido(texto)) {
     $("campo-link").value = texto;
+    atualizarSalvar();
     mostrarFormMsg("Link lido. Nome e imagem são opcionais. Toque em Salvar.");
     $("btn-salvar").focus();
   } else {
@@ -504,6 +532,7 @@ $("btn-qr").addEventListener("click", async () => {
 
 // ---------- Início ----------
 montarCores();
+atualizarSalvar();
 const inicial = migrar();
 corAtual = corLivre();
 marcarCor();
