@@ -7,7 +7,7 @@
 //   pedido de outra versão recebe o arquivo desta, nunca o da rede solto.
 // - Ao ativar, apaga todos os caches de outras versões (atualização limpa,
 //   inclusive ao reinstalar). Cadastro fica no localStorage, nunca em cache.
-const VERSAO = "0.2.2";
+const VERSAO = "0.2.3";
 const CACHE = "easy-join-" + VERSAO;
 const ARQUIVOS = [
   ".",
