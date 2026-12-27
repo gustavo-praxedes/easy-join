@@ -30,18 +30,70 @@ function mostrarFormMsg(texto, sucesso) {
   clearTimeout(timerFormMsg);
   msg.textContent = texto || "";
   msg.classList.toggle("sucesso", !!sucesso && !!texto);
-  if (texto && sucesso) timerFormMsg = setTimeout(() => mostrarFormMsg(""), 4500);
+  msg.classList.toggle("erro", !!texto && !sucesso);
+  msg.setAttribute("role", texto && !sucesso ? "alert" : "status");
+  if (texto && sucesso) timerFormMsg = setTimeout(() => mostrarFormMsg(""), 6000);
+}
+
+function destinoDoLink(link) {
+  const resultado = normalizarLink(link);
+  if (!resultado.ok) return "Reunião";
+  const u = new URL(resultado.link);
+  const host = u.hostname.replace(/^www\./, "");
+  const caminho = decodeURIComponent(u.pathname);
+  if (host === "zoom.us" || host.endsWith(".zoom.us")) {
+    const id = (caminho.match(/\/j\/(\d+)/) || [])[1];
+    return id ? "Reunião no Zoom · final " + id.slice(-4) : "Reunião no Zoom";
+  }
+  if (host === "meet.google.com") {
+    const codigo = caminho.split("/").filter(Boolean)[0];
+    return codigo ? "Reunião no Google Meet · " + codigo : "Reunião no Google Meet";
+  }
+  if (host.endsWith("teams.microsoft.com") || host.endsWith("teams.live.com")) return "Reunião no Teams";
+  if (host.endsWith("webex.com")) return "Reunião no Webex";
+  if (host === "meet.jit.si") {
+    const sala = caminho.split("/").filter(Boolean)[0];
+    return sala ? "Reunião no Jitsi · " + sala : "Reunião no Jitsi";
+  }
+  if (host.endsWith("whereby.com")) return "Reunião no Whereby";
+  return "Reunião em " + host;
 }
 
 function nomeBotao(r) {
-  return (r.nome || "").trim() || r.nomeAutomatico || "Reunião";
+  return (r.nome || "").trim() || r.nomeAutomatico || destinoDoLink(r.link);
 }
 
-function nomeAutomaticoLivre(lista) {
-  const usados = new Set(lista.map((r) => nomeBotao(r)));
-  let n = 1;
-  while (usados.has("Reunião " + n)) n++;
-  return "Reunião " + n;
+function nomeAutomaticoLivre(lista, link, ignorarId) {
+  const base = destinoDoLink(link);
+  const usados = new Set(lista.filter((r) => r.id !== ignorarId).map((r) => nomeBotao(r)));
+  if (!usados.has(base)) return base;
+  let n = 2;
+  while (usados.has(base + " (" + n + ")")) n++;
+  return base + " (" + n + ")";
+}
+
+// Aceita link sem https:// e completa. Quando recusa, explica o motivo em pt-BR.
+function normalizarLink(bruto) {
+  let texto = String(bruto || "").trim();
+  if (!texto) return { ok: false, erro: "Falta o link da reunião. Cole o link completo ou leia o QR code." };
+  // Texto colado junto (ex.: "Entrar: zoom.us/j/..."): aproveita só o endereço.
+  const achado = texto.match(/(?:https?:\/\/|\/\/)?(?:[a-z0-9-]+\.)+[a-z]{2,}(?::\d+)?(?:\/[^\s]*)?/i);
+  if (achado && achado[0] !== texto) texto = achado[0].replace(/[.,;]+$/, "");
+  if (/\s/.test(texto)) return { ok: false, erro: "O link tem espaços no meio. Apague os espaços ou cole o link de novo, sem texto junto." };
+  if (/^[\d\s-]+$/.test(texto)) return { ok: false, erro: "Isso parece só o número da reunião, não o link. Cole o link completo, por exemplo zoom.us/j/123456789." };
+  const esquema = texto.match(/^([a-z][a-z0-9+.-]*):/i);
+  if (esquema && !/^https?$/i.test(esquema[1])) return { ok: false, erro: "Esse link começa com \"" + esquema[1] + ":\" e não serve aqui. Cole um link de reunião, por exemplo zoom.us/j/123456789." };
+  let completou = false;
+  if (texto.startsWith("//")) { texto = "https:" + texto; completou = true; }
+  else if (!/^https?:\/\//i.test(texto)) { texto = "https://" + texto; completou = true; }
+  let u;
+  try { u = new URL(texto); } catch {
+    return { ok: false, erro: "Não consegui entender esse link. Confira se copiou o endereço inteiro, por exemplo zoom.us/j/123456789." };
+  }
+  if (!u.hostname.includes(".") || u.hostname.startsWith(".") || u.hostname.endsWith(".")) {
+    return { ok: false, erro: "Falta o endereço do site no link. Ele deve parecer com zoom.us/j/123456789 ou meet.google.com/abc-defg-hij." };
+  }
+  return { ok: true, link: u.href, completou };
 }
 
 function corBotao(r, i) {
@@ -55,8 +107,10 @@ function migrar() {
   lista.forEach((r, i) => {
     if (!r.id) { r.id = Date.now().toString(36) + i + Math.random().toString(36).slice(2, 7); mudou = true; }
     if (!Number.isInteger(r.cor)) { r.cor = i % TOTAL_CORES; mudou = true; }
-    if (!(r.nome || "").trim() && !r.nomeAutomatico) {
-      r.nomeAutomatico = nomeAutomaticoLivre(lista);
+    const norm = normalizarLink(r.link);
+    if (norm.ok && norm.link !== r.link) { r.link = norm.link; mudou = true; }
+    if (!(r.nome || "").trim() && (!r.nomeAutomatico || /^Reunião \d+$/.test(r.nomeAutomatico))) {
+      r.nomeAutomatico = nomeAutomaticoLivre(lista, r.link, r.id);
       mudou = true;
     }
   });
@@ -65,12 +119,7 @@ function migrar() {
 }
 
 function linkValido(link) {
-  try {
-    const u = new URL(link);
-    return u.protocol === "https:" || u.protocol === "http:";
-  } catch {
-    return false;
-  }
+  return normalizarLink(link).ok;
 }
 
 function mostrarTela(config) {
@@ -120,8 +169,9 @@ function liberarBotoes() {
 
 function entrar(r, botao) {
   if (abrindo) return;
-  if (!linkValido(r.link)) {
-    mostrarAviso("Não consegui abrir. Peça ajuda a quem configurou.");
+  const destino = normalizarLink(r.link);
+  if (!destino.ok) {
+    mostrarAviso("Este botão está com link incompleto. Peça ajuda a quem configurou.");
     return;
   }
   abrindo = true;
@@ -131,7 +181,7 @@ function entrar(r, botao) {
   void $("aviso").offsetWidth;
   mostrarAviso("Abrindo a reunião...");
   // Mesma aba: o retorno do Zoom ou de uma falha cai nesta tela.
-  setTimeout(() => { window.location.href = r.link; }, 350);
+  setTimeout(() => { window.location.href = destino.link; }, 350);
   // Se a página continua visível, a abertura não aconteceu: libera e avisa.
   setTimeout(() => {
     if (document.visibilityState === "visible") {
@@ -242,6 +292,7 @@ $("btn-confirmar-apagar").addEventListener("click", () => {
 });
 
 function iniciarEdicao(r) {
+  tentouSalvar = false;
   editandoId = r.id;
   $("campo-nome").value = r.nome || "";
   $("campo-link").value = r.link;
@@ -258,6 +309,7 @@ function iniciarEdicao(r) {
 }
 
 function cancelarEdicao() {
+  tentouSalvar = false;
   editandoId = null;
   imagemAtual = "";
   $("form-reuniao").reset();
@@ -270,36 +322,56 @@ function cancelarEdicao() {
   atualizarSalvar();
 }
 
+let tentouSalvar = false;
 function atualizarSalvar() {
-  const valido = linkValido($("campo-link").value.trim());
-  $("btn-salvar").disabled = !valido;
-  $("campo-link").removeAttribute("aria-invalid");
-  return valido;
+  // Botão sempre tocável: se o link estiver errado, o toque explica o motivo.
+  $("btn-salvar").disabled = false;
+  const resultado = normalizarLink($("campo-link").value);
+  if (resultado.ok) {
+    $("campo-link").removeAttribute("aria-invalid");
+    if (tentouSalvar) mostrarFormMsg("");
+  } else if (tentouSalvar && $("campo-link").value.trim()) {
+    $("campo-link").setAttribute("aria-invalid", "true");
+    mostrarFormMsg(resultado.erro);
+  }
+  return resultado;
 }
 $("campo-link").addEventListener("input", atualizarSalvar);
+$("campo-link").addEventListener("blur", () => {
+  const campo = $("campo-link");
+  const resultado = normalizarLink(campo.value);
+  if (campo.value.trim() && !resultado.ok) {
+    tentouSalvar = true;
+    campo.setAttribute("aria-invalid", "true");
+    mostrarFormMsg(resultado.erro);
+  }
+});
 
 $("form-reuniao").addEventListener("submit", (e) => {
   e.preventDefault();
   const nome = $("campo-nome").value.trim();
-  const link = $("campo-link").value.trim();
-  if (!linkValido(link)) {
+  tentouSalvar = true;
+  const resultado = normalizarLink($("campo-link").value);
+  if (!resultado.ok) {
     $("campo-link").setAttribute("aria-invalid", "true");
-    mostrarFormMsg(link ? "Esse link não parece válido. Cole o link completo da reunião, começando com https://" : "Falta o link da reunião. Cole o link completo ou leia o QR code.");
+    mostrarFormMsg(resultado.erro);
     $("campo-link").focus();
     return;
   }
+  const link = resultado.link;
+  $("campo-link").value = link;
   const lista = carregar();
   let nomeFinal = nome;
   if (editandoId) {
     const r = lista.find((x) => x.id === editandoId);
     if (r) {
       r.nome = nome; r.link = link; r.imagem = imagemAtual; r.cor = corAtual;
-      if (!nome && !r.nomeAutomatico) r.nomeAutomatico = nomeAutomaticoLivre(lista);
+      if (!nome) r.nomeAutomatico = nomeAutomaticoLivre(lista, link, r.id);
       nomeFinal = nomeBotao(r);
     }
   } else {
     const novo = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7), nome, link, imagem: imagemAtual, cor: corAtual };
-    if (!nome) novo.nomeAutomatico = nomeAutomaticoLivre(lista);
+    if (!nome) novo.nomeAutomatico = nomeAutomaticoLivre(lista, link);
     lista.push(novo);
     nomeFinal = nomeBotao(novo);
   }
@@ -312,7 +384,7 @@ $("form-reuniao").addEventListener("submit", (e) => {
   if (navigator.vibrate) navigator.vibrate(35);
   cancelarEdicao();
   renderizar();
-  mostrarFormMsg('Botão "' + nomeFinal + '" salvo.', true);
+  mostrarFormMsg('Botão "' + nomeFinal + '" salvo.' + (resultado.completou ? " Completei o link com https://." : ""), true);
 });
 
 $("btn-cancelar-edicao").addEventListener("click", cancelarEdicao);
@@ -461,13 +533,14 @@ function pararQr() {
 
 function qrLido(texto) {
   pararQr();
-  if (linkValido(texto)) {
-    $("campo-link").value = texto;
+  const resultado = normalizarLink(texto);
+  if (resultado.ok) {
+    $("campo-link").value = resultado.link;
     atualizarSalvar();
-    mostrarFormMsg("Link lido. Nome e imagem são opcionais. Toque em Salvar.");
+    mostrarFormMsg("Link lido: " + destinoDoLink(resultado.link) + ". Nome e imagem são opcionais. Toque em Salvar.");
     $("btn-salvar").focus();
   } else {
-    mostrarFormMsg("Esse QR code não é um link de reunião. Tente outro ou cole o link.");
+    mostrarFormMsg("Esse QR code não traz um link de reunião válido. " + resultado.erro);
   }
 }
 
